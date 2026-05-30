@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Add Medicine | PharmaTrace</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+</style>
+</head>
+
+<body>
+    
+<nav class="navbar">
+
+<div class="logo">
+💊 PharmaTrace
+</div>
+
+<div class="menu">
+
+<a href="index.html">Dashboard</a>
+
+<a href="add-medicine.html">
+Add Medicine
+</a>
+
+<a href="scanner.html">
+Scan QR
+</a>
+
+<a href="inventory.html">
+Inventory
+</a>
+
+<a href="analytics.html">
+Analytics
+</a>
+
+</div>
+
+</nav>
+
+<div class="container">
+
+<div class="title">
+<h1>💊 Add New Medicine</h1>
+<p>Generate QR & Store Medicine Data</p>
+</div>
+
+<div class="form-box">
+
+<div class="grid">
+
+<div>
+<label>Medicine Name</label>
+<input type="text" id="medicineName">
+</div>
+
+<div>
+<label>Company Name</label>
+<input type="text" id="companyName">
+</div>
+
+<div>
+<label>Batch Number</label>
+<input type="text" id="batchNumber">
+</div>
+
+<div>
+<label>Quantity</label>
+<input type="number" id="quantity">
+</div>
+
+<div>
+<label>Manufacture Date</label>
+<input type="date" id="mfgDate">
+</div>
+
+<div>
+<label>Expiry Date</label>
+<input type="date" id="expDate">
+</div>
+
+</div>
+
+<button onclick="generateMedicine()">
+Generate QR & Save Medicine
+</button>
+
+</div>
+
+<div class="qr-section">
+
+<h2>Generated QR Code</h2>
+
+<div id="qrcode"></div>
+
+<div class="card" id="details"></div>
+
+</div>
+
+</div>
+
+<button onclick="downloadQR()">
+Download QR
+</button>
+
+</body>
+</html>
+
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Poppins',sans-serif;
+}
+
+body{
+background:linear-gradient(135deg,#07111f,#0f172a,#1e293b);
+color:white;
+min-height:100vh;
+padding:40px;
+}
+
+.container{
+max-width:1000px;
+margin:auto;
+}
+
+.title{
+text-align:center;
+margin-bottom:40px;
+}
+
+.title h1{
+font-size:42px;
+color:#00f7ff;
+}
+
+.form-box{
+background:rgba(255,255,255,.05);
+backdrop-filter:blur(20px);
+padding:30px;
+border-radius:20px;
+border:1px solid rgba(255,255,255,.1);
+}
+
+.grid{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:20px;
+}
+
+input{
+width:100%;
+padding:14px;
+border:none;
+outline:none;
+border-radius:12px;
+background:rgba(255,255,255,.08);
+color:white;
+}
+
+label{
+display:block;
+margin-bottom:8px;
+}
+
+button{
+width:100%;
+margin-top:25px;
+padding:15px;
+background:#00f7ff;
+border:none;
+border-radius:12px;
+font-weight:600;
+cursor:pointer;
+transition:.3s;
+}
+
+button:hover{
+transform:scale(1.02);
+}
+
+.qr-section{
+margin-top:40px;
+text-align:center;
+}
+
+#qrcode{
+display:flex;
+justify-content:center;
+margin-top:20px;
+}
+
+.card{
+margin-top:30px;
+padding:20px;
+border-radius:15px;
+background:rgba(255,255,255,.05);
+}
+
+@media(max-width:768px){
+.grid{
+grid-template-columns:1fr;
+}
+}
+.navbar{
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:20px;
+margin-bottom:30px;
+background:rgba(255,255,255,.05);
+backdrop-filter:blur(20px);
+border-radius:15px;
+}
+
+.logo{
+font-size:24px;
+font-weight:700;
+color:#00f7ff;
+}
+
+.menu{
+display:flex;
+gap:20px;
+flex-wrap:wrap;
+}
+
+.menu a{
+text-decoration:none;
+color:white;
+transition:.3s;
+}
+
+.menu a:hover{
+color:#00f7ff;
+}
+.light{
+background:white;
+color:black;
+}
+
+.light .card,
+.light .section,
+.light .table-container{
+background:#f5f5f5;
+color:black;
+}
+</style>
+
+
+<script>
+
+function generateMedicine(){
+
+const medicine = {
+id: Date.now(),
+
+medicineName:
+document.getElementById("medicineName").value,
+
+companyName:
+document.getElementById("companyName").value,
+
+batchNumber:
+document.getElementById("batchNumber").value,
+
+quantity:
+document.getElementById("quantity").value,
+
+mfgDate:
+document.getElementById("mfgDate").value,
+
+expDate:
+document.getElementById("expDate").value
+};
+
+let medicines =
+JSON.parse(localStorage.getItem("medicines"))
+|| [];
+
+medicines.push(medicine);
+
+localStorage.setItem(
+"medicines",
+JSON.stringify(medicines)
+);
+
+document.getElementById("qrcode").innerHTML="";
+
+new QRCode(
+document.getElementById("qrcode"),
+{
+text: JSON.stringify(medicine),
+width:220,
+height:220
+}
+);
+
+document.getElementById("details").innerHTML=`
+
+<h3>${medicine.medicineName}</h3>
+
+<p><strong>Company:</strong>
+${medicine.companyName}</p>
+
+<p><strong>Batch:</strong>
+${medicine.batchNumber}</p>
+
+<p><strong>MFG:</strong>
+${medicine.mfgDate}</p>
+
+<p><strong>Expiry:</strong>
+${medicine.expDate}</p>
+
+<p><strong>Quantity:</strong>
+${medicine.quantity}</p>
+
+`;
+
+alert("Medicine Saved Successfully!");
+
+}
+function downloadQR(){
+
+const img =
+document.querySelector("#qrcode img");
+
+if(!img){
+alert("Generate QR First");
+return;
+}
+
+const link =
+document.createElement("a");
+
+link.href = img.src;
+link.download = "medicine-qr.png";
+
+link.click();
+
+}
+const btn =
+document.getElementById("themeBtn");
+
+btn.addEventListener("click",()=>{
+
+document.body.classList.toggle("light");
+
+});
+
+</script>

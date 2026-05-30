@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>QR Scanner | PharmaTrace</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<script src="https://unpkg.com/html5-qrcode"></script>
+</head>
+<body>
+    
+<nav class="navbar">
+
+<div class="logo">
+💊 PharmaTrace
+</div>
+
+<div class="menu">
+
+<a href="index.html">Dashboard</a>
+
+<a href="add-medicine.html">
+Add Medicine
+</a>
+
+<a href="scanner.html">
+Scan QR
+</a>
+
+<a href="inventory.html">
+Inventory
+</a>
+
+<a href="analytics.html">
+Analytics
+</a>
+
+</div>
+
+</nav>
+
+<div class="container">
+
+<div class="title">
+<h1>📷 Medicine QR Scanner</h1>
+<p>Scan and Verify Pharmaceutical Products</p>
+</div>
+
+<div class="scanner-box">
+
+<div id="reader"></div>
+
+<div class="result" id="resultBox">
+
+<h2>Medicine Details</h2>
+
+<div class="item" id="medicineName"></div>
+<div class="item" id="companyName"></div>
+<div class="item" id="batchNumber"></div>
+<div class="item" id="quantity"></div>
+<div class="item" id="mfgDate"></div>
+<div class="item" id="expDate"></div>
+<div class="item" id="status"></div>
+
+</div>
+
+</div>
+
+</div>
+</body>
+</html>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Poppins',sans-serif;
+}
+
+body{
+background:linear-gradient(135deg,#07111f,#0f172a,#1e293b);
+color:white;
+min-height:100vh;
+padding:40px;
+}
+
+.container{
+max-width:1100px;
+margin:auto;
+}
+
+.title{
+text-align:center;
+margin-bottom:40px;
+}
+
+.title h1{
+font-size:42px;
+color:#00f7ff;
+}
+
+.scanner-box{
+background:rgba(255,255,255,.05);
+padding:25px;
+border-radius:20px;
+backdrop-filter:blur(20px);
+border:1px solid rgba(255,255,255,.1);
+}
+
+#reader{
+width:100%;
+max-width:500px;
+margin:auto;
+overflow:hidden;
+border-radius:20px;
+}
+
+.result{
+margin-top:30px;
+padding:25px;
+background:rgba(255,255,255,.05);
+border-radius:20px;
+display:none;
+}
+
+.result h2{
+margin-bottom:15px;
+color:#00f7ff;
+}
+
+.item{
+margin:12px 0;
+}
+
+.safe{
+color:#4ade80;
+font-weight:600;
+}
+
+.expired{
+color:#ef4444;
+font-weight:600;
+}
+.navbar{
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:20px;
+margin-bottom:30px;
+background:rgba(255,255,255,.05);
+backdrop-filter:blur(20px);
+border-radius:15px;
+}
+
+.logo{
+font-size:24px;
+font-weight:700;
+color:#00f7ff;
+}
+
+.menu{
+display:flex;
+gap:20px;
+flex-wrap:wrap;
+}
+
+.menu a{
+text-decoration:none;
+color:white;
+transition:.3s;
+}
+
+.menu a:hover{
+color:#00f7ff;
+}
+.light{
+background:white;
+color:black;
+}
+
+.light .card,
+.light .section,
+.light .table-container{
+background:#f5f5f5;
+color:black;
+}
+
+</style>
+
+
+<script>
+
+function onScanSuccess(decodedText){
+
+try{
+
+const data = JSON.parse(decodedText);
+
+document.getElementById("resultBox").style.display="block";
+
+document.getElementById("medicineName").innerHTML =
+"<strong>Medicine:</strong> " + data.medicineName;
+
+document.getElementById("companyName").innerHTML =
+"<strong>Company:</strong> " + data.companyName;
+
+document.getElementById("batchNumber").innerHTML =
+"<strong>Batch:</strong> " + data.batchNumber;
+
+document.getElementById("quantity").innerHTML =
+"<strong>Quantity:</strong> " + data.quantity;
+
+document.getElementById("mfgDate").innerHTML =
+"<strong>Manufacture Date:</strong> " + data.mfgDate;
+
+document.getElementById("expDate").innerHTML =
+"<strong>Expiry Date:</strong> " + data.expDate;
+
+const today = new Date();
+const expiry = new Date(data.expDate);
+
+if(expiry > today){
+
+document.getElementById("status").innerHTML =
+"<strong>Status:</strong> <span class='safe'>✅ Genuine & Valid</span>";
+
+}else{
+
+document.getElementById("status").innerHTML =
+"<strong>Status:</strong> <span class='expired'>❌ Expired Product</span>";
+
+}
+
+}catch(error){
+
+alert("Invalid QR Code");
+
+}
+
+}
+
+const scanner = new Html5QrcodeScanner(
+"reader",
+{
+fps:10,
+qrbox:250
+}
+);
+
+scanner.render(
+onScanSuccess
+);
+function downloadQR(){
+
+const img =
+document.querySelector("#qrcode img");
+
+if(!img){
+alert("Generate QR First");
+return;
+}
+
+const link =
+document.createElement("a");
+
+link.href = img.src;
+link.download = "medicine-qr.png";
+
+link.click();
+
+}
+const btn =
+document.getElementById("themeBtn");
+
+btn.addEventListener("click",()=>{
+
+document.body.classList.toggle("light");
+
+});
+
+</script>
+
